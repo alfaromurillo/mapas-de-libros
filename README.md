@@ -15,5 +15,9 @@ autores ni con las editoriales.
   ofrecen con la misma licencia.
 - Costas lejanas y fronteras: [Natural Earth](https://www.naturalearthdata.com/),
   dominio público.
+- Imperios y reinos de *Powers and Thrones*:
+  [Cliopatria](https://github.com/Seshat-Global-History-Databank/cliopatria),
+  con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  Las formas se simplificaron y se recortaron.
 - [Leaflet](https://leafletjs.com/): BSD de dos cláusulas
   (`LICENSE-leaflet.txt`).
