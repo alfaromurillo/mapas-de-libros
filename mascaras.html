@@ -705,8 +705,8 @@ const Off=L.GridLayer.extend({createTile(c){const z=this.getTileSize(),k=window.
  return t}});
 const off=new Off({attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19}),lab=L.layerGroup();
 m.createPane('era').style.zIndex=350;m.getPane('era').style.pointerEvents='none';const er=L.layerGroup().addTo(m),el=L.layerGroup().addTo(m),ec=L.canvas({pane:'era',padding:.4});
-function era(){return C.era&&C.era[st.era[st.tab]??0]}
-function states(){er.clearLayers();const E=era();$('z').hidden=!C.era;if(C.era){$('y').replaceChildren(...[...C.era.map(e=>e.t),T.noera].map((t,i)=>new Option(t,i)));$('y').value=st.era[st.tab]??0}
+function era(){return C.era&&C.era[(st.era[st.tab]||0)]}
+function states(){er.clearLayers();const E=era();$('z').hidden=!C.era;if(C.era){$('y').textContent='';$('y').append(...[...C.era.map(e=>e.t),T.noera].map((t,i)=>new Option(t,i)));$('y').value=(st.era[st.tab]||0)}
  if(E)for(const[i,,c]of E.s)L.polygon(X.geo[i].map(a=>dec(a,0,100)),{pane:'era',renderer:ec,interactive:false,color:c,weight:1.3,opacity:.95,fillOpacity:.3,smoothFactor:.6}).addTo(er);on.setOpacity(E?.6:1);names()}
 function names(){el.clearLayers();const E=era();if(!E)return;const V=m.getBounds(),u=[],k=256*2**m.getZoom()/360;for(const[,n,c,a,o,w]of E.s){if(w*k<Math.min(n.length*4,46)||!V.contains([a,o]))continue;const p=m.latLngToContainerPoint([a,o]),W=Math.min(n.length*7,110);let y=0,ok=0;for(const s of[0,18,-18,34,-34]){y=s;if(!u.some(q=>Math.abs(q.x-p.x)<(q.W+W)/2&&Math.abs(q.y-p.y-s)<26)){ok=1;break}}if(!ok)continue;u.push({x:p.x,y:p.y+y,W});const e=document.createElement('span');e.textContent=n;e.style.transform=`translate(-50%,calc(-50% + ${y}px))`;L.marker([a,o],{interactive:false,keyboard:false,zIndexOffset:-9998,icon:L.divIcon({className:'t h',iconSize:[0,0],html:e.outerHTML})}).addTo(el)}}
 m.on('moveend',names);$('y').onchange=e=>{st.era[st.tab]=+e.target.value;save();states();off.redraw();labels()};
@@ -770,4 +770,4 @@ function tabTo(i){if(i==st.tab)return;C.pos=[m.getCenter(),m.getZoom()];st.tab=i
  C.pos?m.setView(...C.pos,{animate:false}):m.setView(C.view.slice(0,2),C.view[2],{animate:false});states();off.redraw();labels();d()}
 if(MAPS.length>1){const n=$('n');n.hidden=false;MAPS.forEach((x,i)=>{const u=document.createElement('button');u.role='tab';u.textContent=x.t;u.setAttribute('aria-selected',i==st.tab);n.append(u);u.onclick=()=>tabTo(i)});seeTab();m.invalidateSize()}
 r.value=st.read;states();unit();pick();
-</script></body></html>
+</script><script>if('serviceWorker'in navigator&&isSecureContext&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});</script></body></html>
