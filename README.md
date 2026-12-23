@@ -21,3 +21,6 @@ autores ni con las editoriales.
   Las formas se simplificaron y se recortaron.
 - [Leaflet](https://leafletjs.com/): BSD de dos cláusulas
   (`LICENSE-leaflet.txt`).
+
+Cada página enlaza una versión para imprimir (PDF, papel carta), en `pdf/`.
+Esa versión muestra todos los lugares, no solo los ya leídos.
