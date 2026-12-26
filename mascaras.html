@@ -769,17 +769,23 @@ function mv(){st.read=+r.value;save();d()}
 // donde va la lectura (st.at): el último lugar al que llevó una flecha o, si
 // después se movió la barra, el último visible (en 0%, desde el primero). Tocar o buscar otro lugar es
 // un desvío que no la mueve: ▶ sigue adelante y ◀ regresa a donde iba. ▶ solo
-// sube el % al pasar del último lugar visible, y ◀ nunca lo cambia. En un
+// sube el % al pasar del último lugar visible, y ◀ deshace lo que subió ▶ (up):
+// un lugar que resultó estar muy adelante se vuelve a ocultar. ◀ no baja de
+// donde el lector puso la barra ni de donde iba al abrir la página. En un
 // libro por capítulos siguen en la otra pestaña, y un capítulo que se abre
 // aparte empieza en el lugar que se toque o en el primero.
 const order=i=>[...MAPS[i].P].sort((a,b)=>a.pct-b.pct||a.n-b.n);
 const shown=i=>(order(i).filter(p=>p.pct<=+r.value).pop()||{}).name;
-function moved(){last='';st.at=X.chain?{[st.tab]:shown(st.tab)}:{}}
+let up=[];function moved(){last='';up=[];st.at=X.chain?{[st.tab]:shown(st.tab)}:{}}
 function step(s){const v=+r.value,O=order(st.tab),n=O.filter(p=>p.pct<=v).length,own=O.some(p=>p.name==st.at[st.tab]),at=own?st.at[st.tab]:X.chain||!v?'':shown(st.tab),c=O.findIndex(p=>p.name==at);
  if(s<0&&last&&last!=at&&c>=0&&c<n)return{t:st.tab,p:O[c]};
  const j=c<0?(s>0?0:n-1):c>=n?(s>0?n:n-1):c+s;if(O[j])return{t:st.tab,p:O[j]};
  const i=st.tab+s;if(!X.chain||!MAPS[i])return null;const p=s>0?order(i)[0]:order(i).filter(p=>p.pct<=v).pop();return p?{t:i,p}:null}
-function go(s){const n=step(s);if(!n)return;if(!X.chain&&n.p.pct>+r.value)st.at={};st.at[n.t]=n.p.name;save();visit(n.t,n.p)}
+function go(s){const n=step(s),v=+r.value,w=up[up.length-1];if(!n)return;
+ if(s>0&&n.p.pct>v)up.push({t:n.t,n:n.p.name,v});
+ const undo=s<0&&w&&w.t==st.tab&&w.n==st.at[w.t]&&!(n.t==w.t&&n.p.name==w.n);if(undo)up.pop();
+ if(!X.chain&&n.p.pct>v)st.at={};st.at[n.t]=n.p.name;save();
+ if(undo){m.closePopup();r.value=Math.max(w.v,n.p.pct);mv()}visit(n.t,n.p)}
 function visit(t,p){m.closePopup();hide(false);if(t!=st.tab)tabTo(t);if(p.pct>+r.value){r.value=p.pct;mv()}
  m.setView([p.lat,p.lon],p.zoom||(C.z<15&&!X.img?C.z:Math.max(m.getZoom(),C.z)),{animate:false});M[p.n].openPopup()}
 // --- buscar: en todas las pestañas, sin tildes ni mayúsculas. Solo entre los
