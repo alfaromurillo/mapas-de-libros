@@ -765,27 +765,24 @@ $('l').oninput=e=>{const n=Math.floor(+e.target.value);total(n>0&&n<1e5?n:0);sav
 $('i').onchange=e=>{const n=Math.min(total(),Math.max(0,Math.floor(+e.target.value)||0));r.value=pct(n);mv();r.onchange();e.target.value=n};
 for(const k of['i','l'])$(k).onkeydown=e=>{if(e.key=='Enter')e.target.blur()};
 function mv(){st.read=+r.value;save();d()}
-// Las flechas recorren los lugares uno por uno y abren su nota. Siguen desde
-// donde va la lectura (st.at): el último lugar al que llevó una flecha o, si
-// después se movió la barra, el último visible (en 0%, desde el primero). Tocar o buscar otro lugar es
-// un desvío que no la mueve: ▶ sigue adelante y ◀ regresa a donde iba. ▶ solo
-// sube el % al pasar del último lugar visible, y ◀ deshace lo que subió ▶ (up):
-// un lugar que resultó estar muy adelante se vuelve a ocultar. ◀ no baja de
-// donde el lector puso la barra ni de donde iba al abrir la página. En un
-// libro por capítulos siguen en la otra pestaña, y un capítulo que se abre
-// aparte empieza en el lugar que se toque o en el primero.
+// Las flechas recorren los lugares uno por uno, abren su nota y llevan la barra
+// (el % o la página) a ese lugar: ◀ también la baja, y así lo que viene después
+// se vuelve a ocultar. Siguen desde donde va la lectura (st.at): el último
+// lugar al que llevó una flecha o, si después se movió la barra (st.bar), desde
+// ella: ◀ va al último lugar visible y ▶ al que sigue. Tocar o buscar otro
+// lugar es un desvío que no mueve nada: ▶ sigue adelante y ◀ regresa a donde
+// iba. ▶ nunca baja la barra: ver un capítulo anterior no pierde la lectura.
+// En un libro por capítulos siguen en la otra pestaña, y un capítulo que
+// se abre aparte empieza en el lugar que se toque o en el primero.
 const order=i=>[...MAPS[i].P].sort((a,b)=>a.pct-b.pct||a.n-b.n);
 const shown=i=>(order(i).filter(p=>p.pct<=+r.value).pop()||{}).name;
-let up=[];function moved(){last='';up=[];st.at=X.chain?{[st.tab]:shown(st.tab)}:{}}
+function moved(){last='';st.bar=1;st.at=X.chain?{[st.tab]:shown(st.tab)}:{}}
 function step(s){const v=+r.value,O=order(st.tab),n=O.filter(p=>p.pct<=v).length,own=O.some(p=>p.name==st.at[st.tab]),at=own?st.at[st.tab]:X.chain||!v?'':shown(st.tab),c=O.findIndex(p=>p.name==at);
- if(s<0&&last&&last!=at&&c>=0&&c<n)return{t:st.tab,p:O[c]};
+ if(s<0&&(last?last!=at:st.bar)&&c>=0&&c<n)return{t:st.tab,p:O[c]};
  const j=c<0?(s>0?0:n-1):c>=n?(s>0?n:n-1):c+s;if(O[j])return{t:st.tab,p:O[j]};
  const i=st.tab+s;if(!X.chain||!MAPS[i])return null;const p=s>0?order(i)[0]:order(i).filter(p=>p.pct<=v).pop();return p?{t:i,p}:null}
-function go(s){const n=step(s),v=+r.value,w=up[up.length-1];if(!n)return;
- if(s>0&&n.p.pct>v)up.push({t:n.t,n:n.p.name,v});
- const undo=s<0&&w&&w.t==st.tab&&w.n==st.at[w.t]&&!(n.t==w.t&&n.p.name==w.n);if(undo)up.pop();
- if(!X.chain&&n.p.pct>v)st.at={};st.at[n.t]=n.p.name;save();
- if(undo){m.closePopup();r.value=Math.max(w.v,n.p.pct);mv()}visit(n.t,n.p)}
+function go(s){const n=step(s);if(!n)return;const v=+r.value,q=n.p.pct,low=s<0&&q<v;st.bar=0;if(!X.chain&&(low||q>v))st.at={};st.at[n.t]=n.p.name;save();
+ if(low){m.closePopup();r.value=q;mv()}visit(n.t,n.p)}
 function visit(t,p){m.closePopup();hide(false);if(t!=st.tab)tabTo(t);if(p.pct>+r.value){r.value=p.pct;mv()}
  m.setView([p.lat,p.lon],p.zoom||(C.z<15&&!X.img?C.z:Math.max(m.getZoom(),C.z)),{animate:false});M[p.n].openPopup()}
 // --- buscar: en todas las pestañas, sin tildes ni mayúsculas. Solo entre los
